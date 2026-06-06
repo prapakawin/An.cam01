@@ -1,0 +1,984 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LensPink Pro — Camera Rental Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --hp:#FF1493;--hp2:#FF4DB8;--hp3:#FF80D0;--hp4:#FFB3E5;
+  --pp:#FFD6F0;--pp2:#FFF0FA;--pp3:#FEF6FF;
+  --gold:#C9922A;--gold2:#E8B84B;--gold3:#F5D080;--gold4:#FBF0C8;
+  --dark:#160610;--dark2:#2A0F1E;--dark3:#3D1530;
+  --glass:rgba(255,255,255,0.75);--glass2:rgba(255,255,255,0.55);
+  --glass3:rgba(255,255,255,0.28);--glass4:rgba(255,255,255,0.10);
+  --border:rgba(255,20,147,0.18);--border2:rgba(255,20,147,0.35);
+  --border3:rgba(255,20,147,0.55);
+  --shadow:0 4px 24px rgba(255,20,147,0.12);
+  --shadow2:0 12px 48px rgba(255,20,147,0.22);
+  --shadow3:0 24px 80px rgba(255,20,147,0.32);
+  --shadow-gold:0 0 28px rgba(201,146,42,0.4);
+  --r:10px;--r2:16px;--r3:24px;--r4:32px;
+  --fd:'Cormorant Garamond',serif;--fb:'Outfit',sans-serif;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--fb);background:#F8EEF4;min-height:100vh;overflow-x:hidden;}
+
+/* ── SPARKLE LAYER ─────────────────── */
+#glitter{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.sparkle{position:absolute;border-radius:50%;animation:twinkle var(--d,3s) var(--delay,0s) ease-in-out infinite;}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(0.4) rotate(0deg);}50%{opacity:var(--op,0.7);transform:scale(1.2) rotate(180deg);}}
+
+/* ── BG MESH ──────────────────────── */
+.bg-mesh{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 900px 600px at 0% 0%,rgba(255,20,147,0.10) 0%,transparent 70%),
+    radial-gradient(ellipse 700px 500px at 100% 100%,rgba(201,146,42,0.10) 0%,transparent 65%),
+    radial-gradient(ellipse 500px 400px at 50% 50%,rgba(255,80,190,0.06) 0%,transparent 60%),
+    linear-gradient(160deg,#FDF2F8 0%,#FFF8FD 40%,#FDF5FF 100%);
+}
+
+/* ── LAYOUT ───────────────────────── */
+.shell{position:relative;z-index:1;display:flex;min-height:100vh;}
+
+/* ══════════════════════════════════
+   SIDEBAR
+══════════════════════════════════ */
+.sb{
+  width:252px;flex-shrink:0;position:fixed;top:0;left:0;bottom:0;
+  background:linear-gradient(168deg,#fff 0%,#FFF0F8 60%,#FFF8F0 100%);
+  border-right:1px solid var(--border);
+  box-shadow:4px 0 32px rgba(255,20,147,0.07);
+  display:flex;flex-direction:column;z-index:100;overflow:hidden;
+}
+.sb::before{content:'';position:absolute;top:-80px;left:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,20,147,0.10) 0%,transparent 70%);pointer-events:none;}
+.sb::after{content:'';position:absolute;bottom:-60px;right:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(201,146,42,0.10) 0%,transparent 70%);pointer-events:none;}
+
+.sb-logo{padding:28px 22px 20px;border-bottom:1px solid var(--border);}
+.logo-row{display:flex;align-items:center;gap:10px;}
+.logo-gem{
+  width:40px;height:40px;border-radius:13px;
+  background:linear-gradient(135deg,var(--hp),var(--gold2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;
+  box-shadow:0 4px 16px rgba(255,20,147,0.38),0 0 0 1px rgba(255,255,255,0.5) inset;
+  flex-shrink:0;
+}
+.logo-txt{font-family:var(--fd);font-size:23px;font-weight:700;background:linear-gradient(135deg,var(--hp),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.logo-sub{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-top:3px;opacity:0.8;font-weight:500;}
+
+.sb-nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;}
+.nav-sec{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(100,20,60,0.3);padding:12px 12px 5px;font-weight:700;}
+.nav-a{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  border-radius:var(--r);color:rgba(80,20,50,0.55);font-size:13px;
+  font-weight:400;cursor:pointer;transition:all .2s;text-decoration:none;
+  position:relative;overflow:hidden;
+}
+.nav-a:hover{background:rgba(255,20,147,0.07);color:rgba(80,20,50,0.85);}
+.nav-a.on{
+  background:linear-gradient(135deg,rgba(255,20,147,0.12),rgba(255,20,147,0.05));
+  color:var(--hp);font-weight:600;
+  border:1px solid rgba(255,20,147,0.18);
+}
+.nav-a.on .nav-pip{background:var(--hp);box-shadow:0 0 8px var(--hp);}
+.nav-pip{width:6px;height:6px;border-radius:50%;background:rgba(150,60,100,0.2);flex-shrink:0;}
+.nav-ic{width:16px;height:16px;flex-shrink:0;opacity:.7;}
+.nav-a.on .nav-ic{opacity:1;}
+.sb-foot{padding:14px 18px 20px;border-top:1px solid var(--border);}
+.sb-ver{font-size:10px;color:rgba(150,60,100,0.35);text-align:center;letter-spacing:.5px;}
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99;}
+
+/* ══════════════════════════════════
+   MAIN
+══════════════════════════════════ */
+.main{margin-left:252px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+
+/* TOPBAR */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,0.88);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:14px 36px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 16px rgba(255,20,147,0.07);
+}
+.tb-left{display:flex;align-items:center;gap:14px;}
+.hamburger{display:none;background:none;border:none;cursor:pointer;color:var(--hp);padding:4px;}
+.pg-title{font-family:var(--fd);font-size:20px;font-weight:700;color:var(--dark2);}
+.pg-sub{font-size:11px;color:rgba(80,20,50,.4);margin-top:1px;}
+.tb-right{display:flex;align-items:center;gap:8px;}
+
+/* BUTTONS */
+.btn-prime{
+  position:relative;overflow:hidden;
+  display:inline-flex;align-items:center;gap:7px;
+  padding:10px 22px;
+  background:linear-gradient(135deg,var(--hp),var(--hp2));
+  border:none;border-radius:var(--r);
+  font-family:var(--fb);font-size:13px;font-weight:600;color:#fff;
+  cursor:pointer;transition:all .25s;
+  box-shadow:0 4px 18px rgba(255,20,147,0.38),0 0 0 1px rgba(255,255,255,0.15) inset;
+  letter-spacing:.2px;
+}
+.btn-prime::before{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.32),transparent);transition:left .5s ease;}
+.btn-prime:hover::before{left:150%;}
+.btn-prime:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(255,20,147,0.52);}
+.btn-prime:active{transform:translateY(0);}
+.btn-ghost{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 16px;background:transparent;
+  border:1px solid var(--border2);border-radius:var(--r);
+  font-family:var(--fb);font-size:12.5px;font-weight:500;
+  color:rgba(100,30,70,0.65);cursor:pointer;transition:all .2s;
+}
+.btn-ghost:hover{background:rgba(255,20,147,0.07);border-color:var(--border3);color:var(--hp);}
+
+/* CONTENT */
+.content{padding:28px 36px;flex:1;}
+
+/* ══════════════════════════════════
+   STAT CARDS
+══════════════════════════════════ */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.sc{
+  background:var(--glass);
+  backdrop-filter:blur(16px);
+  border:1px solid var(--border);
+  border-radius:var(--r3);
+  padding:22px 20px 18px;
+  position:relative;overflow:hidden;
+  transition:transform .25s,box-shadow .25s;
+  cursor:default;
+}
+.sc:hover{transform:translateY(-3px);box-shadow:var(--shadow2);}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--hp2),transparent);}
+.sc:nth-child(2)::before{background:linear-gradient(90deg,transparent,var(--gold2),transparent);}
+.sc:nth-child(3)::before{background:linear-gradient(90deg,transparent,#50D0A0,transparent);}
+.sc:nth-child(4)::before{background:linear-gradient(90deg,transparent,var(--hp3),transparent);}
+.sc-glow{position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,20,147,0.10) 0%,transparent 70%);pointer-events:none;}
+.sc:nth-child(2) .sc-glow{background:radial-gradient(circle,rgba(201,146,42,0.10) 0%,transparent 70%);}
+.sc:nth-child(3) .sc-glow{background:radial-gradient(circle,rgba(80,208,160,0.10) 0%,transparent 70%);}
+.sc-ico{width:38px;height:38px;border-radius:11px;background:rgba(255,20,147,0.10);border:1px solid rgba(255,20,147,0.18);display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:14px;}
+.sc:nth-child(2) .sc-ico{background:rgba(201,146,42,0.10);border-color:rgba(201,146,42,0.18);}
+.sc:nth-child(3) .sc-ico{background:rgba(80,208,160,0.10);border-color:rgba(80,208,160,0.18);}
+.sc:nth-child(4) .sc-ico{background:rgba(255,128,208,0.10);border-color:rgba(255,128,208,0.18);}
+.sc-lbl{font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:rgba(100,20,60,.4);margin-bottom:5px;}
+.sc-val{font-family:var(--fd);font-size:30px;font-weight:700;color:var(--dark2);line-height:1;}
+.sc-sub{font-size:11.5px;color:rgba(100,20,60,.35);margin-top:5px;}
+
+/* ══════════════════════════════════
+   TABLE CARD
+══════════════════════════════════ */
+.tcard{
+  background:var(--glass);
+  backdrop-filter:blur(16px);
+  border:1px solid var(--border);
+  border-radius:var(--r4);
+  overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.tcard-hd{
+  padding:20px 28px 16px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:14px;flex-wrap:wrap;
+}
+.tcard-title{font-family:var(--fd);font-size:18px;font-weight:700;color:var(--dark2);}
+.tcard-sub{font-size:11.5px;color:rgba(100,20,60,.4);margin-top:2px;}
+.srch-box{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,0.7);
+  border:1px solid var(--border);
+  border-radius:var(--r);padding:8px 14px;
+  transition:all .2s;min-width:210px;
+}
+.srch-box:focus-within{border-color:var(--border3);background:#fff;box-shadow:0 0 0 3px rgba(255,20,147,0.10);}
+.srch-box svg{color:rgba(150,40,90,.4);flex-shrink:0;}
+.srch-box input{background:transparent;border:none;outline:none;font-family:var(--fb);font-size:13px;color:var(--dark2);flex:1;}
+.srch-box input::placeholder{color:rgba(150,40,90,.35);}
+
+.ftabs{padding:14px 28px 0;display:flex;gap:6px;flex-wrap:wrap;}
+.ftab{
+  padding:6px 15px;border-radius:100px;
+  font-family:var(--fb);font-size:12px;font-weight:500;
+  cursor:pointer;border:1px solid var(--border);
+  background:transparent;color:rgba(100,20,60,.5);transition:all .18s;
+}
+.ftab:hover{border-color:var(--border2);color:var(--hp);}
+.ftab.on{background:linear-gradient(135deg,var(--hp),var(--hp2));border-color:transparent;color:#fff;box-shadow:0 3px 12px rgba(255,20,147,0.35);}
+
+.twrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead tr{background:rgba(255,20,147,0.05);border-bottom:1px solid var(--border);}
+th{padding:12px 14px;text-align:left;font-size:9.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--hp);white-space:nowrap;}
+td{padding:13px 14px;border-bottom:1px solid rgba(255,20,147,0.06);color:var(--dark2);vertical-align:middle;}
+tbody tr{transition:background .14s;}
+tbody tr:hover td{background:rgba(255,20,147,0.03);}
+tbody tr.done td{opacity:.45;}
+tbody tr.done .cn{text-decoration:line-through;}
+
+/* CUSTOMER NAME CELL */
+.cust-name{font-weight:700;font-size:14px;color:var(--dark2);}
+.cust-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:rgba(255,20,147,0.08);border:1px solid rgba(255,20,147,0.18);border-radius:100px;margin-top:3px;}
+.cust-chip span{font-size:10.5px;font-weight:600;color:var(--hp);}
+
+.cn{font-weight:600;font-size:13.5px;color:var(--dark2);}
+.cbrand{font-size:10.5px;color:rgba(100,20,60,.4);margin-top:1px;}
+.price-big{font-family:var(--fd);font-size:15px;font-weight:700;color:var(--gold);}
+.dd{font-size:11.5px;color:rgba(100,20,60,.55);line-height:1.65;}
+.dd b{color:var(--dark2);font-weight:500;}
+
+.bdg{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:100px;font-size:10.5px;font-weight:600;letter-spacing:.3px;white-space:nowrap;}
+.bdg-pick{background:rgba(255,20,147,0.09);color:var(--hp);border:1px solid rgba(255,20,147,0.22);}
+.bdg-del{background:rgba(60,130,255,0.09);color:#3C82FF;border:1px solid rgba(60,130,255,0.22);}
+.bdg-done{background:rgba(50,190,120,0.09);color:#32BE78;border:1px solid rgba(50,190,120,0.22);}
+.bdg-pend{background:rgba(201,146,42,0.09);color:var(--gold);border:1px solid rgba(201,146,42,0.22);}
+.bdg-film{background:rgba(255,128,208,0.12);color:var(--hp2);border:1px solid rgba(255,128,208,0.28);}
+
+.ab{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.6);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(120,40,80,.45);font-size:13px;transition:all .16s;margin-right:4px;}
+.ab:hover{border-color:var(--border3);color:var(--hp);background:rgba(255,20,147,0.08);}
+.ab.del:hover{border-color:rgba(255,60,60,.4);color:#E03030;background:rgba(255,60,60,0.08);}
+
+.chk{width:17px;height:17px;border-radius:5px;border:1.5px solid var(--border2);background:#fff;cursor:pointer;appearance:none;-webkit-appearance:none;position:relative;transition:all .18s;flex-shrink:0;}
+.chk:checked{background:linear-gradient(135deg,var(--hp),var(--hp2));border-color:transparent;box-shadow:0 0 10px rgba(255,20,147,0.4);}
+.chk:checked::after{content:'';position:absolute;top:2px;left:4px;width:5px;height:8px;border-right:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(45deg);}
+
+.empty{text-align:center;padding:60px 32px;}
+.empty-ico{font-size:52px;display:block;margin-bottom:16px;}
+.empty-t{font-family:var(--fd);font-size:20px;color:rgba(100,20,60,.4);margin-bottom:7px;}
+.empty-s{font-size:13px;color:rgba(100,20,60,.28);}
+
+/* ══════════════════════════════════
+   MODAL
+══════════════════════════════════ */
+.ov{position:fixed;inset:0;background:rgba(20,5,15,.55);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:24px 16px 48px;backdrop-filter:blur(8px);overflow-y:auto;}
+.ov.open{display:flex;animation:fdin .22s ease;}
+@keyframes fdin{from{opacity:0}to{opacity:1}}
+@keyframes sup{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+
+.modal{
+  background:#fff;
+  border:1px solid var(--border2);
+  border-radius:var(--r4);
+  width:100%;max-width:620px;
+  box-shadow:var(--shadow3);
+  animation:sup .28s ease;
+  position:relative;overflow:hidden;
+  margin:auto;
+}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--hp),var(--gold2),var(--hp2));z-index:1;}
+.modal-hd{
+  padding:26px 30px 22px;
+  background:linear-gradient(135deg,rgba(255,20,147,0.06),rgba(255,20,147,0.02));
+  border-bottom:1px solid var(--border);
+}
+.modal-title{font-family:var(--fd);font-size:21px;font-weight:700;background:linear-gradient(135deg,var(--dark2),var(--hp));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.modal-sub{font-size:12px;color:rgba(100,20,60,.45);margin-top:3px;}
+.modal-x{position:absolute;top:18px;right:18px;width:32px;height:32px;border-radius:50%;background:rgba(255,20,147,0.08);border:1px solid var(--border);color:rgba(120,30,70,.6);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s;line-height:1;}
+.modal-x:hover{background:rgba(255,20,147,0.14);color:var(--hp);border-color:var(--border2);}
+.modal-bd{padding:24px 30px 6px;}
+.modal-ft{padding:6px 30px 26px;display:flex;gap:10px;justify-content:flex-end;}
+
+/* FORM */
+.fsec{margin-bottom:20px;}
+.fsec-t{font-size:9.5px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:var(--hp);margin-bottom:13px;display:flex;align-items:center;gap:9px;}
+.fsec-t::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:13px;}
+.fg:last-child{margin-bottom:0;}
+.fl{font-size:11.5px;font-weight:600;color:rgba(80,20,50,.55);letter-spacing:.3px;}
+.fl .r{color:var(--hp);margin-left:2px;}
+.fi,.fta{font-family:var(--fb);font-size:13.5px;color:var(--dark2);background:rgba(255,255,255,0.85);border:1.5px solid rgba(255,20,147,0.18);border-radius:var(--r);padding:10px 14px;outline:none;transition:all .2s;width:100%;}
+.fi::placeholder,.fta::placeholder{color:rgba(120,40,80,.3);}
+.fi:focus,.fta:focus{background:#fff;border-color:rgba(255,20,147,0.55);box-shadow:0 0 0 3px rgba(255,20,147,0.10);}
+.fi.manual{border-color:rgba(201,146,42,0.5);background:rgba(201,146,42,0.04);}
+.fi.manual:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(201,146,42,0.12);}
+.fta{resize:vertical;min-height:68px;}
+.p-hint{font-size:11px;font-weight:600;margin-top:4px;}
+.p-hint.auto{color:var(--gold);}
+.p-hint.need{color:rgba(201,146,42,0.8);}
+.err-f{border-color:#E03030!important;box-shadow:0 0 0 3px rgba(224,48,48,0.12)!important;animation:shk .35s ease;}
+
+/* CAMERA AUTOCOMPLETE */
+.cam-wrap{position:relative;}
+.cam-dd{
+  position:absolute;top:calc(100% + 4px);left:0;right:0;
+  background:#fff;border:1.5px solid var(--border2);border-radius:var(--r2);
+  z-index:600;max-height:270px;overflow-y:auto;
+  box-shadow:0 16px 48px rgba(255,20,147,0.18);display:none;
+}
+.cam-dd.open{display:block;animation:sup .16s ease;}
+.cam-grp{padding:7px 13px 3px;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,20,147,0.55);border-top:1px solid var(--border);}
+.cam-grp:first-child{border-top:none;}
+.cam-opt{padding:9px 13px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:background .13s;}
+.cam-opt:hover{background:rgba(255,20,147,0.07);}
+.cam-opt-n{font-size:13px;color:var(--dark2);font-weight:500;}
+.cam-opt-p{font-size:11px;color:rgba(120,40,80,.4);}
+
+/* RADIO CARDS */
+.rcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.rc{position:relative;cursor:pointer;}
+.rc input[type=radio]{position:absolute;opacity:0;pointer-events:none;}
+.rc-lbl{display:flex;align-items:center;gap:11px;padding:13px 14px;border:1.5px solid rgba(255,20,147,0.18);border-radius:var(--r2);background:rgba(255,255,255,0.6);transition:all .2s;cursor:pointer;}
+.rc input:checked + .rc-lbl{background:rgba(255,20,147,0.07);border-color:rgba(255,20,147,0.45);box-shadow:0 0 0 3px rgba(255,20,147,0.08);}
+.rc-ico{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,0.8);border:1px solid rgba(255,20,147,0.15);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;transition:all .2s;}
+.rc input:checked + .rc-lbl .rc-ico{background:rgba(255,20,147,0.10);border-color:rgba(255,20,147,0.3);}
+.rc-txt strong{display:block;font-size:13.5px;font-weight:600;color:var(--dark2);}
+.rc-txt small{font-size:11px;color:rgba(100,20,60,.4);}
+
+/* COND FIELDS */
+.cond{display:none;background:rgba(255,20,147,0.04);border:1px solid rgba(255,20,147,0.14);border-radius:var(--r2);padding:16px;margin-top:11px;animation:sup .2s ease;}
+.cond.show{display:block;}
+
+/* FUJI SPECIAL */
+.fuji-box{display:none;background:linear-gradient(135deg,rgba(201,146,42,0.07),rgba(201,146,42,0.03));border:1px solid rgba(201,146,42,0.25);border-radius:var(--r2);padding:16px;margin-top:11px;animation:sup .2s ease;}
+.fuji-box.show{display:block;}
+.fuji-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:rgba(201,146,42,0.12);border:1px solid rgba(201,146,42,0.28);border-radius:100px;font-size:10.5px;font-weight:700;color:var(--gold);margin-bottom:12px;}
+.film-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.film-ctr{display:flex;align-items:center;gap:10px;}
+.film-btn{width:32px;height:32px;border-radius:8px;border:1.5px solid rgba(255,20,147,0.2);background:rgba(255,255,255,.7);color:var(--dark2);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .16s;line-height:1;}
+.film-btn:hover{background:rgba(255,20,147,0.10);border-color:var(--border2);}
+.film-n{font-family:var(--fd);font-size:24px;font-weight:700;color:var(--gold);min-width:30px;text-align:center;}
+.film-ptag{font-size:11.5px;color:rgba(100,20,60,.4);}
+.film-ptag b{color:var(--gold);}
+.film-tot{font-family:var(--fd);font-size:20px;font-weight:700;color:var(--gold);}
+
+/* PRICE SUMMARY */
+.p-summary{display:none;background:linear-gradient(135deg,rgba(201,146,42,0.07),rgba(255,20,147,0.04));border:1px solid rgba(201,146,42,0.22);border-radius:var(--r2);padding:14px 18px;margin-top:14px;display:none;align-items:center;justify-content:space-between;}
+.p-summary.show{display:flex;}
+.ps-lbl{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(100,20,60,.4);}
+.ps-val{font-family:var(--fd);font-size:26px;font-weight:700;background:linear-gradient(135deg,var(--gold),var(--hp));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+/* SUBMIT */
+.btn-sub{
+  position:relative;overflow:hidden;padding:11px 30px;
+  background:linear-gradient(135deg,var(--hp),var(--hp2),var(--gold2));
+  background-size:200% 100%;
+  border:none;border-radius:var(--r);
+  font-family:var(--fb);font-size:13.5px;font-weight:700;color:#fff;
+  cursor:pointer;transition:all .3s;
+  box-shadow:0 4px 20px rgba(255,20,147,0.4);
+}
+.btn-sub::before{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.28),transparent);transition:left .5s ease;}
+.btn-sub:hover::before{left:150%;}
+.btn-sub:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(255,20,147,0.52);}
+.btn-cnl{padding:10px 20px;border:1.5px solid var(--border2);border-radius:var(--r);background:transparent;font-family:var(--fb);font-size:13px;color:rgba(100,20,60,.55);cursor:pointer;transition:all .18s;}
+.btn-cnl:hover{background:rgba(255,20,147,0.06);color:var(--hp);}
+
+/* CONFIRM */
+.conf-ov{position:fixed;inset:0;background:rgba(20,5,15,.6);z-index:300;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px);}
+.conf-ov.open{display:flex;animation:fdin .18s ease;}
+.conf-box{background:#fff;border:1px solid var(--border2);border-radius:var(--r4);padding:36px;max-width:360px;width:90%;text-align:center;box-shadow:var(--shadow3);animation:sup .22s ease;}
+.conf-ico{width:58px;height:58px;margin:0 auto 16px;border-radius:50%;background:rgba(224,48,48,0.10);border:1px solid rgba(224,48,48,0.25);display:flex;align-items:center;justify-content:center;font-size:25px;}
+.conf-title{font-family:var(--fd);font-size:20px;font-weight:700;color:var(--dark2);margin-bottom:7px;}
+.conf-sub{font-size:13px;color:rgba(100,20,60,.45);line-height:1.6;margin-bottom:22px;}
+.conf-btns{display:flex;gap:10px;justify-content:center;}
+.btn-del{padding:10px 24px;background:linear-gradient(135deg,#E03030,#FF5555);border:none;border-radius:var(--r);color:#fff;font-family:var(--fb);font-size:13.5px;font-weight:600;cursor:pointer;transition:all .18s;box-shadow:0 4px 14px rgba(224,48,48,0.35);}
+.btn-del:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(224,48,48,0.5);}
+
+/* TOAST */
+.toast{position:fixed;bottom:26px;right:26px;z-index:999;display:flex;align-items:center;gap:10px;padding:13px 20px;background:#fff;border:1px solid var(--border2);border-radius:var(--r2);box-shadow:var(--shadow2);font-size:13.5px;color:var(--dark2);animation:sup .3s ease;max-width:320px;}
+.toast.hide{display:none;}
+.toast-ic{width:27px;height:27px;border-radius:50%;background:linear-gradient(135deg,var(--hp),var(--hp2));display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;box-shadow:0 0 10px rgba(255,20,147,0.4);}
+
+/* RESPONSIVE */
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:768px){
+  .sb{transform:translateX(-100%);transition:transform .3s ease;}
+  .sb.open{transform:translateX(0);}
+  .sb-overlay.open{display:block;}
+  .hamburger{display:block;}
+  .main{margin-left:0;}
+  .topbar,.content{padding-left:20px;padding-right:20px;}
+  .stats{grid-template-columns:repeat(2,1fr);gap:12px;}
+  .frow{grid-template-columns:1fr;}
+  .modal-bd,.modal-hd,.modal-ft{padding-left:20px;padding-right:20px;}
+  table{min-width:820px;}
+}
+@media(max-width:480px){.stats{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+
+<!-- GLITTER -->
+<div id="glitter"></div>
+<div class="bg-mesh"></div>
+
+<div class="shell">
+<!-- ════ SIDEBAR ════ -->
+<aside class="sb" id="sidebar">
+  <div class="sb-logo">
+    <div class="logo-row"><div class="logo-gem">📷</div><div class="logo-txt">LensPink</div></div>
+    <div class="logo-sub">Camera Rental Pro ✦</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-sec">หลัก</div>
+    <a class="nav-a on">
+      <svg class="nav-ic" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <div class="nav-pip"></div>แดชบอร์ด
+    </a>
+    <a class="nav-a">
+      <svg class="nav-ic" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <div class="nav-pip"></div>คลังกล้อง
+    </a>
+    <a class="nav-a">
+      <svg class="nav-ic" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      <div class="nav-pip"></div>ลูกค้า
+    </a>
+    <div class="nav-sec" style="margin-top:8px">รายงาน</div>
+    <a class="nav-a">
+      <svg class="nav-ic" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      <div class="nav-pip"></div>รายได้
+    </a>
+    <a class="nav-a">
+      <svg class="nav-ic" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <div class="nav-pip"></div>ตารางนัด
+    </a>
+  </nav>
+  <div class="sb-foot"><div class="sb-ver">LensPink Pro v3.0 ✦</div></div>
+</aside>
+<div class="sb-overlay" id="sbOv" onclick="closeSb()"></div>
+
+<!-- ════ MAIN ════ -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tb-left">
+      <button class="hamburger" onclick="toggleSb()">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div>
+        <div class="pg-title">รายการเช่ากล้อง ✦</div>
+        <div class="pg-sub">Luxury Camera Rental Dashboard</div>
+      </div>
+    </div>
+    <div class="tb-right">
+      <button class="btn-ghost" onclick="exportCSV()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export CSV
+      </button>
+      <button class="btn-prime" onclick="openModal()">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        เพิ่มรายการเช่า
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <!-- STATS -->
+    <div class="stats">
+      <div class="sc"><div class="sc-glow"></div><div class="sc-ico">📋</div><div class="sc-lbl">รายการทั้งหมด</div><div class="sc-val" id="sv-total">0</div><div class="sc-sub">รายการเช่า</div></div>
+      <div class="sc"><div class="sc-glow"></div><div class="sc-ico">💰</div><div class="sc-lbl">รายได้รวม</div><div class="sc-val" id="sv-rev">฿0</div><div class="sc-sub">บาท</div></div>
+      <div class="sc"><div class="sc-glow"></div><div class="sc-ico">✅</div><div class="sc-lbl">เสร็จแล้ว</div><div class="sc-val" id="sv-done">0</div><div class="sc-sub">รายการ</div></div>
+      <div class="sc"><div class="sc-glow"></div><div class="sc-ico">⏳</div><div class="sc-lbl">รอดำเนินการ</div><div class="sc-val" id="sv-pend">0</div><div class="sc-sub">รายการ</div></div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="tcard">
+      <div class="tcard-hd">
+        <div>
+          <div class="tcard-title">รายการเช่ากล้องทั้งหมด ✦</div>
+          <div class="tcard-sub">จัดการรายการ ติดตามสถานะ วันคืนกล้อง</div>
+        </div>
+        <div class="srch-box">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="ค้นหากล้อง / ลูกค้า..." id="srch" oninput="renderTable()">
+        </div>
+      </div>
+      <div class="ftabs">
+        <button class="ftab on" onclick="setF('all',this)">ทั้งหมด</button>
+        <button class="ftab" onclick="setF('pickup',this)">🏬 นัดรับ</button>
+        <button class="ftab" onclick="setF('delivery',this)">🚚 จัดส่ง</button>
+        <button class="ftab" onclick="setF('pending',this)">⏳ รอดำเนิน</button>
+        <button class="ftab" onclick="setF('done',this)">✅ เสร็จแล้ว</button>
+      </div>
+      <div class="twrap" style="margin-top:14px;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px;">✓</th>
+              <th>👤 ลูกค้า</th>
+              <th>📷 กล้อง</th>
+              <th>วันเช่า</th>
+              <th>ราคา</th>
+              <th>ประเภท</th>
+              <th>วันเวลา</th>
+              <th>🎞️ ฟิล์ม</th>
+              <th>สถานะ</th>
+              <th style="width:90px;">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <div id="empty" class="empty" style="display:none">
+          <span class="empty-ico">📷</span>
+          <div class="empty-t">ยังไม่มีรายการเช่า</div>
+          <div class="empty-s">กดปุ่ม "เพิ่มรายการเช่า" เพื่อเริ่มต้น ✨</div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ════ MODAL ════ -->
+<div class="ov" id="ov">
+  <div class="modal" id="modal">
+    <div class="modal-hd">
+      <div class="modal-title" id="mtitle">✦ เพิ่มรายการเช่าใหม่</div>
+      <div class="modal-sub" id="msub">กรอกข้อมูลให้ครบถ้วนทุกช่อง</div>
+      <button class="modal-x" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-bd">
+
+      <!-- CUSTOMER + CAMERA -->
+      <div class="fsec">
+        <div class="fsec-t">👤 ข้อมูลลูกค้า &amp; กล้อง</div>
+
+        <div class="fg">
+          <label class="fl">ชื่อลูกค้า <span class="r">*</span></label>
+          <input type="text" id="custName" class="fi" placeholder="ชื่อ-นามสกุล หรือชื่อเล่น">
+        </div>
+
+        <div class="fg cam-wrap">
+          <label class="fl">รุ่นกล้อง <span class="r">*</span></label>
+          <input type="text" id="camS" class="fi" placeholder="พิมพ์หรือเลือกรุ่นกล้อง..." autocomplete="off"
+            oninput="onCamInput()" onfocus="showDd()" onblur="hideDdDelay()">
+          <div class="cam-dd" id="camDd"></div>
+        </div>
+
+        <div class="frow">
+          <div class="fg">
+            <label class="fl">จำนวนวันเช่า <span class="r">*</span></label>
+            <input type="number" id="days" class="fi" min="1" max="365" placeholder="1" oninput="calcP()">
+          </div>
+          <div class="fg">
+            <label class="fl" id="plbl">ราคา (บาท) <span class="r">*</span></label>
+            <input type="number" id="price" class="fi" min="0" placeholder="—" oninput="onManP()">
+            <div class="p-hint" id="phint"></div>
+          </div>
+        </div>
+
+        <!-- FUJI FILM -->
+        <div class="fuji-box" id="fujiBox">
+          <div class="fuji-badge">🎞️ Fuji Special — ฟิล์มเสริม</div>
+          <div class="film-row">
+            <div>
+              <div style="font-size:12px;color:rgba(100,20,60,.5);margin-bottom:8px;font-weight:600;">จำนวนฟิล์มเพิ่มเติม</div>
+              <div class="film-ctr">
+                <button class="film-btn" onclick="chgFilm(-1)">−</button>
+                <div class="film-n" id="filmN">0</div>
+                <button class="film-btn" onclick="chgFilm(1)">+</button>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div class="film-ptag">Instax Mini Film = <b>฿300/แผ่น</b></div>
+              <div class="film-tot" id="filmTot">฿0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fg" style="margin-top:12px">
+          <label class="fl">หมายเหตุ</label>
+          <textarea id="notes" class="fta" placeholder="รายละเอียดเพิ่มเติม เช่น เลนส์ที่ต้องการ, อุปกรณ์เสริม..."></textarea>
+        </div>
+      </div>
+
+      <!-- RENTAL TYPE -->
+      <div class="fsec">
+        <div class="fsec-t">🚚 ประเภทการเช่า</div>
+        <div class="rcards">
+          <label class="rc">
+            <input type="radio" name="rt" value="pickup" checked onchange="switchT()">
+            <div class="rc-lbl"><div class="rc-ico">🏬</div><div class="rc-txt"><strong>นัดรับ</strong><small>ลูกค้ามารับที่ร้าน</small></div></div>
+          </label>
+          <label class="rc">
+            <input type="radio" name="rt" value="delivery" onchange="switchT()">
+            <div class="rc-lbl"><div class="rc-ico">🚚</div><div class="rc-txt"><strong>จัดส่ง</strong><small>ส่งถึงที่ลูกค้า</small></div></div>
+          </label>
+        </div>
+        <div class="cond show" id="pflds">
+          <div class="frow"><div class="fg"><label class="fl">วันที่นัดรับ <span class="r">*</span></label><input type="date" id="pDate" class="fi"></div><div class="fg"><label class="fl">เวลานัดรับ <span class="r">*</span></label><input type="time" id="pTime" class="fi"></div></div>
+          <div class="frow" style="margin-top:0"><div class="fg"><label class="fl">วันที่นัดคืน <span class="r">*</span></label><input type="date" id="rDate" class="fi"></div><div class="fg"><label class="fl">เวลานัดคืน <span class="r">*</span></label><input type="time" id="rTime" class="fi"></div></div>
+        </div>
+        <div class="cond" id="dflds">
+          <div class="frow"><div class="fg"><label class="fl">วันที่จัดส่ง <span class="r">*</span></label><input type="date" id="dDate" class="fi"></div><div class="fg"><label class="fl">กำหนดคืนถึงร้าน <span class="r">*</span></label><input type="date" id="ddl" class="fi"></div></div>
+        </div>
+      </div>
+
+      <!-- PRICE SUMMARY -->
+      <div class="p-summary" id="psumm">
+        <div class="ps-lbl">ราคารวมทั้งหมด</div>
+        <div class="ps-val" id="pdisp">฿0</div>
+      </div>
+
+    </div>
+    <div class="modal-ft">
+      <button class="btn-cnl" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn-sub" onclick="submit()"><span id="sbtn">✦ บันทึกรายการ</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="conf-ov" id="confOv">
+  <div class="conf-box">
+    <div class="conf-ico">🗑️</div>
+    <div class="conf-title">ลบรายการนี้?</div>
+    <div class="conf-sub">คุณต้องการลบรายการนี้ออกจากระบบ<br>ไม่สามารถย้อนกลับได้</div>
+    <div class="conf-btns"><button class="btn-cnl" onclick="closeConf()">ยกเลิก</button><button class="btn-del" onclick="doDelete()">ลบเลย</button></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast hide" id="toast"><div class="toast-ic">✓</div><span id="tmsg">บันทึกสำเร็จ</span></div>
+
+<script>
+/* ── GLITTER ──────────────────── */
+(function(){
+  const g=document.getElementById('glitter');
+  const colors=['#FF1493','#FF69B4','#FFB6C1','#FFD700','#FFC0CB','#FF85C2','#FFDAB9','#FF91AF'];
+  for(let i=0;i<90;i++){
+    const s=document.createElement('div');
+    const sz=Math.random()*5+2;
+    const c=colors[Math.floor(Math.random()*colors.length)];
+    const delay=(Math.random()*8).toFixed(2);
+    const dur=(Math.random()*4+2.5).toFixed(2);
+    const op=(Math.random()*0.5+0.15).toFixed(2);
+    s.className='sparkle';
+    s.style.cssText=`width:${sz}px;height:${sz}px;background:${c};left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${dur}s;--delay:${delay}s;--op:${op};box-shadow:0 0 ${sz*2}px ${c};`;
+    // Star shape for bigger ones
+    if(sz>5) s.style.clipPath='polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)';
+    g.appendChild(s);
+  }
+})();
+
+/* ── CAMERA DB ─────────────────── */
+const CAMS=[
+  {brand:'DJI',   model:'DJI Osmo Pocket 3', prices:{1:450,2:850,3:1250,5:2000,7:2600}},
+  {brand:'Canon', model:'Canon EOS M3',       prices:{1:390,2:720,3:1020,5:1500,7:1700}},
+  {brand:'Canon', model:'Canon IXUS 105',     prices:{1:320,2:570,3:700,4:830,5:950,7:1120}},
+  {brand:'Canon', model:'Canon IXY30S',       prices:{1:350,2:650,3:870,4:990,5:1090,7:1270}},
+  {brand:'Canon', model:'Canon IXY10S',       prices:{1:390,2:690,3:910,4:1100,5:1250,7:1380}},
+  {brand:'Canon', model:'Canon IXY930IS',     prices:{1:390,2:690,3:910,4:1100,5:1250,7:1380}},
+  {brand:'Canon', model:'Canon IXY31IS',      prices:{1:390,2:690,3:910,4:1100,5:1250,7:1380}},
+  {brand:'Canon', model:'Canon EOS M',        prices:{}},
+  {brand:'Ricoh', model:'Ricoh GR IIIx',      prices:{1:800,2:1500,3:2100,4:3250,7:4200}},
+  {brand:'Fuji',  model:'Fuji Instax Mini 12',prices:{1:170,2:330,3:480}},
+];
+const FILM_P=300;
+
+/* ── STATE ─────────────────────── */
+let rentals=JSON.parse(localStorage.getItem('lp_v3')||'[]');
+let editId=null,delId=null,activeF='all';
+let selCam=null,filmQty=0,manP=false;
+
+const save=()=>{localStorage.setItem('lp_v3',JSON.stringify(rentals));updateStats();renderTable();};
+const genId=()=>Date.now().toString(36)+Math.random().toString(36).substr(2,5);
+const fd=d=>{if(!d)return'—';const[y,m,day]=d.split('-');return`${day}/${m}/${parseInt(y)%100}`;};
+const ft=t=>t||'—';
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const gv=id=>document.getElementById(id).value.trim();
+
+/* ── STATS ─────────────────────── */
+function updateStats(){
+  const total=rentals.length;
+  const done=rentals.filter(r=>r.done).length;
+  const rev=rentals.reduce((s,r)=>{
+    return s+(parseFloat(r.price)||0)+(r.filmQty||0)*FILM_P;
+  },0);
+  document.getElementById('sv-total').textContent=total;
+  document.getElementById('sv-done').textContent=done;
+  document.getElementById('sv-pend').textContent=total-done;
+  document.getElementById('sv-rev').textContent='฿'+rev.toLocaleString();
+}
+
+/* ── FILTER + RENDER ───────────── */
+function setF(f,btn){
+  activeF=f;
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');renderTable();
+}
+
+function renderTable(){
+  const q=document.getElementById('srch').value.toLowerCase().trim();
+  let data=rentals.filter(r=>{
+    if(activeF==='pickup') return r.type==='pickup';
+    if(activeF==='delivery') return r.type==='delivery';
+    if(activeF==='pending') return !r.done;
+    if(activeF==='done') return r.done;
+    return true;
+  }).filter(r=>{
+    if(!q) return true;
+    return (r.model||'').toLowerCase().includes(q)||
+           (r.customer||'').toLowerCase().includes(q)||
+           (r.notes||'').toLowerCase().includes(q);
+  });
+
+  const tb=document.getElementById('tbody');
+  const emp=document.getElementById('empty');
+  if(!data.length){tb.innerHTML='';emp.style.display='block';return;}
+  emp.style.display='none';
+
+  tb.innerHTML=data.map(r=>{
+    let dCell='';
+    if(r.type==='pickup') dCell=`<div class="dd"><b>รับ:</b> ${fd(r.pDate)} ${ft(r.pTime)}<br><b>คืน:</b> ${fd(r.rDate)} ${ft(r.rTime)}</div>`;
+    else dCell=`<div class="dd"><b>ส่ง:</b> ${fd(r.dDate)}<br><b>คืน:</b> ${fd(r.ddl)}</div>`;
+    const tb2=r.type==='pickup'
+      ?`<span class="bdg bdg-pick">🏬 นัดรับ</span>`
+      :`<span class="bdg bdg-del">🚚 จัดส่ง</span>`;
+    const sb2=r.done
+      ?`<span class="bdg bdg-done">✓ เสร็จแล้ว</span>`
+      :`<span class="bdg bdg-pend">⏳ รอดำเนิน</span>`;
+    const filmC=r.filmQty>0
+      ?`<span class="bdg bdg-film">🎞️ ×${r.filmQty}</span>`
+      :`<span style="color:rgba(150,40,90,.22);font-size:12px;">—</span>`;
+    const total=(parseFloat(r.price)||0)+(r.filmQty||0)*FILM_P;
+    return `<tr class="${r.done?'done':''}" id="tr-${r.id}">
+      <td><input type="checkbox" class="chk" ${r.done?'checked':''} onchange="toggleDone('${r.id}',this.checked)"></td>
+      <td>
+        <div class="cust-name">${esc(r.customer)}</div>
+        <div class="cust-chip"><span>👤 ลูกค้า</span></div>
+      </td>
+      <td><div class="cn">${esc(r.model)}</div><div class="cbrand">${esc(r.brand)}</div></td>
+      <td>${r.days} วัน</td>
+      <td>
+        <div class="price-big">฿${total.toLocaleString()}</div>
+        ${r.filmQty>0?`<div style="font-size:10.5px;color:rgba(150,40,90,.4);margin-top:1px">฿${parseFloat(r.price).toLocaleString()}+ฟิล์ม</div>`:''}
+      </td>
+      <td>${tb2}</td>
+      <td>${dCell}</td>
+      <td>${filmC}</td>
+      <td>${sb2}</td>
+      <td>
+        <button class="ab" onclick="editR('${r.id}')" title="แก้ไข">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+        <button class="ab del" onclick="askDel('${r.id}')" title="ลบ">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg>
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleDone(id,v){const r=rentals.find(x=>x.id===id);if(r){r.done=v;save();}}
+
+/* ── CAMERA SEARCH ─────────────── */
+function onCamInput(){
+  selCam=null; calcP();
+  document.getElementById('fujiBox').classList.remove('show');
+  filmQty=0;document.getElementById('filmN').textContent='0';document.getElementById('filmTot').textContent='฿0';
+  const q=document.getElementById('camS').value.toLowerCase().trim();
+  buildDd(q);
+}
+function buildDd(q){
+  const dd=document.getElementById('camDd');
+  const res=q?CAMS.filter(c=>c.model.toLowerCase().includes(q)||c.brand.toLowerCase().includes(q)):CAMS;
+  if(!res.length){dd.innerHTML='<div style="padding:13px;text-align:center;font-size:12px;color:rgba(150,40,90,.4);">ไม่พบ — พิมพ์ชื่อเองได้เลย</div>';dd.classList.add('open');return;}
+  const brands=[...new Set(res.map(c=>c.brand))];
+  dd.innerHTML=brands.map(b=>{
+    const cs=res.filter(c=>c.brand===b);
+    return `<div class="cam-grp">${b}</div>`+cs.map(c=>{
+      const ps=Object.values(c.prices);
+      const pr=ps.length?`฿${Math.min(...ps)}–฿${Math.max(...ps)}`:'ราคาเอง';
+      return `<div class="cam-opt" onclick="pickCam('${c.model.replace(/'/g,"\\'")}')"><span class="cam-opt-n">${c.model}</span><span class="cam-opt-p">${pr}</span></div>`;
+    }).join('');
+  }).join('');
+  dd.classList.add('open');
+}
+function showDd(){const q=document.getElementById('camS').value.toLowerCase().trim();buildDd(q);}
+let hdTimer;
+function hideDdDelay(){hdTimer=setTimeout(()=>document.getElementById('camDd').classList.remove('open'),240);}
+function pickCam(model){
+  clearTimeout(hdTimer);
+  selCam=CAMS.find(c=>c.model===model);
+  document.getElementById('camS').value=model;
+  document.getElementById('camDd').classList.remove('open');
+  calcP();
+  const isFuji=model.toLowerCase().includes('instax');
+  document.getElementById('fujiBox').classList.toggle('show',isFuji);
+  if(!isFuji){filmQty=0;document.getElementById('filmN').textContent='0';document.getElementById('filmTot').textContent='฿0';}
+  updatePsum();
+}
+
+/* ── PRICE CALC ─────────────────── */
+function calcP(){
+  const d=parseInt(document.getElementById('days').value)||0;
+  const pi=document.getElementById('price');
+  const ph=document.getElementById('phint');
+  if(!selCam||d<=0){if(!manP){pi.value='';ph.textContent='';}pi.classList.remove('manual');updatePsum();return;}
+  const pkg=selCam.prices;
+  if(pkg[d]!==undefined){
+    manP=false;pi.value=pkg[d];pi.readOnly=false;pi.classList.remove('manual');
+    ph.textContent='✦ ราคาแพ็กเกจอัตโนมัติ';ph.className='p-hint auto';
+  } else {
+    pi.value='';pi.readOnly=false;pi.classList.add('manual');
+    ph.textContent=`✎ กรุณาใส่ราคาเอง (ไม่มีแพ็กเกจ ${d} วัน)`;ph.className='p-hint need';
+  }
+  updatePsum();
+}
+function onManP(){manP=true;updatePsum();}
+function updatePsum(){
+  const base=parseFloat(document.getElementById('price').value)||0;
+  const film=filmQty*FILM_P;
+  const tot=base+film;
+  document.getElementById('pdisp').textContent='฿'+tot.toLocaleString();
+  const w=document.getElementById('psumm');
+  w.classList.toggle('show',tot>0);
+}
+function chgFilm(d){
+  filmQty=Math.max(0,filmQty+d);
+  document.getElementById('filmN').textContent=filmQty;
+  document.getElementById('filmTot').textContent='฿'+(filmQty*FILM_P).toLocaleString();
+  updatePsum();
+}
+
+/* ── TYPE SWITCH ────────────────── */
+function switchT(){
+  const t=document.querySelector('input[name="rt"]:checked').value;
+  document.getElementById('pflds').classList.toggle('show',t==='pickup');
+  document.getElementById('dflds').classList.toggle('show',t==='delivery');
+}
+
+/* ── MODAL ──────────────────────── */
+function openModal(id=null){
+  editId=id;
+  document.getElementById('ov').classList.add('open');
+  if(id){
+    const r=rentals.find(x=>x.id===id);
+    document.getElementById('mtitle').textContent='✦ แก้ไขรายการเช่า';
+    document.getElementById('msub').textContent='แก้ไขข้อมูลรายการ';
+    document.getElementById('sbtn').textContent='✦ บันทึกการแก้ไข';
+    document.getElementById('custName').value=r.customer||'';
+    document.getElementById('camS').value=r.model;
+    document.getElementById('days').value=r.days;
+    document.getElementById('price').value=r.price;
+    document.getElementById('notes').value=r.notes||'';
+    selCam=CAMS.find(c=>c.model===r.model)||null;
+    filmQty=r.filmQty||0;
+    document.getElementById('filmN').textContent=filmQty;
+    document.getElementById('filmTot').textContent='฿'+(filmQty*FILM_P).toLocaleString();
+    document.getElementById('fujiBox').classList.toggle('show',(r.model||'').toLowerCase().includes('instax'));
+    document.querySelector(`input[name="rt"][value="${r.type}"]`).checked=true;
+    ['pDate','pTime','rDate','rTime','dDate','ddl'].forEach(k=>{document.getElementById(k).value=r[k]||'';});
+    switchT();calcP();
+  } else {
+    document.getElementById('mtitle').textContent='✦ เพิ่มรายการเช่าใหม่';
+    document.getElementById('msub').textContent='กรอกข้อมูลให้ครบถ้วนทุกช่อง';
+    document.getElementById('sbtn').textContent='✦ บันทึกรายการ';
+    resetForm();
+  }
+}
+function closeModal(){document.getElementById('ov').classList.remove('open');editId=null;}
+function resetForm(){
+  ['custName','camS','days','price','notes'].forEach(k=>document.getElementById(k).value='');
+  document.getElementById('phint').textContent='';
+  document.getElementById('price').classList.remove('manual');
+  document.querySelector('input[name="rt"][value="pickup"]').checked=true;
+  ['pDate','pTime','rDate','rTime','dDate','ddl'].forEach(k=>document.getElementById(k).value='');
+  selCam=null;filmQty=0;manP=false;
+  document.getElementById('filmN').textContent='0';
+  document.getElementById('filmTot').textContent='฿0';
+  document.getElementById('fujiBox').classList.remove('show');
+  document.getElementById('psumm').classList.remove('show');
+  switchT();
+}
+
+/* ── SUBMIT ─────────────────────── */
+function markErr(id){
+  const el=document.getElementById(id);
+  el.classList.add('err-f');setTimeout(()=>el.classList.remove('err-f'),1400);el.focus();
+}
+function submit(){
+  const cust=gv('custName');
+  const model=gv('camS');
+  const days=parseInt(gv('days'));
+  const price=gv('price');
+  const type=document.querySelector('input[name="rt"]:checked').value;
+
+  if(!cust){markErr('custName');toast('กรุณาระบุชื่อลูกค้า');return;}
+  if(!model){markErr('camS');toast('กรุณาระบุรุ่นกล้อง');return;}
+  if(!days||days<1){markErr('days');toast('กรุณาระบุจำนวนวัน');return;}
+  if(!price){markErr('price');toast('กรุณาระบุราคา');return;}
+  if(type==='pickup'){
+    if(!gv('pDate')){markErr('pDate');return;}
+    if(!gv('pTime')){markErr('pTime');return;}
+    if(!gv('rDate')){markErr('rDate');return;}
+    if(!gv('rTime')){markErr('rTime');return;}
+  } else {
+    if(!gv('dDate')){markErr('dDate');return;}
+    if(!gv('ddl')){markErr('ddl');return;}
+  }
+
+  const cam=CAMS.find(c=>c.model===model);
+  const data={
+    customer:cust,model,days,price:parseFloat(price),
+    notes:gv('notes'),type,brand:cam?cam.brand:'—',filmQty,
+    pDate:gv('pDate'),pTime:gv('pTime'),rDate:gv('rDate'),rTime:gv('rTime'),
+    dDate:gv('dDate'),ddl:gv('ddl'),
+  };
+
+  if(editId){
+    const i=rentals.findIndex(r=>r.id===editId);
+    rentals[i]={...rentals[i],...data};
+    toast('✨ แก้ไขรายการเรียบร้อยแล้ว');
+  } else {
+    rentals.unshift({id:genId(),done:false,createdAt:Date.now(),...data});
+    toast('🌸 เพิ่มรายการใหม่สำเร็จ');
+  }
+  save();closeModal();
+}
+
+/* ── DELETE ─────────────────────── */
+function askDel(id){delId=id;document.getElementById('confOv').classList.add('open');}
+function closeConf(){document.getElementById('confOv').classList.remove('open');delId=null;}
+function doDelete(){rentals=rentals.filter(r=>r.id!==delId);save();closeConf();toast('🗑️ ลบรายการเรียบร้อย');}
+function editR(id){openModal(id);}
+
+/* ── TOAST ──────────────────────── */
+let tTimer;
+function toast(msg){
+  clearTimeout(tTimer);
+  const t=document.getElementById('toast');
+  document.getElementById('tmsg').textContent=msg;
+  t.classList.remove('hide');
+  tTimer=setTimeout(()=>t.classList.add('hide'),3200);
+}
+
+/* ── EXPORT ─────────────────────── */
+function exportCSV(){
+  if(!rentals.length){toast('ไม่มีข้อมูลที่จะ Export');return;}
+  const h=['ลูกค้า','รุ่นกล้อง','แบรนด์','วันเช่า','ราคา','ฟิล์ม','รวม','ประเภท','รายละเอียด','หมายเหตุ','สถานะ'];
+  const rows=rentals.map(r=>{
+    const film=(r.filmQty||0)*FILM_P;
+    const det=r.type==='pickup'
+      ?`รับ ${fd(r.pDate)} ${r.pTime||''} / คืน ${fd(r.rDate)} ${r.rTime||''}`
+      :`ส่ง ${fd(r.dDate)} / คืน ${fd(r.ddl)}`;
+    return[r.customer,r.model,r.brand,r.days+'วัน','฿'+r.price,r.filmQty||0,'฿'+(r.price+film),r.type==='pickup'?'นัดรับ':'จัดส่ง',det,r.notes||'',r.done?'เสร็จแล้ว':'รอดำเนินการ'];
+  });
+  const csv=[h,...rows].map(row=>row.map(c=>`"${c}"`).join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lenspink_v3.csv';a.click();
+  toast('📊 Export CSV สำเร็จ');
+}
+
+/* ── SIDEBAR ────────────────────── */
+function toggleSb(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sbOv').classList.toggle('open');}
+function closeSb(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sbOv').classList.remove('open');}
+
+document.getElementById('ov').addEventListener('click',function(e){if(e.target===this)closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeConf();}});
+
+updateStats();renderTable();
+</script>
+</body>
+</html>
